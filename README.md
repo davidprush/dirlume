@@ -535,7 +535,7 @@ Text-only models are lighter than multimodal ones for the chat pass (a vision pr
 - **Qualify script**: `zsh tools/qualify_1_3.sh` checks a release on a synthetic demo tree only (see below).
 - 1.1.x behaviour is kept: Powerlevel10k default theme, GitHub Dark available, no transparency option, stable Strategies highlight.
 
-Screenshots in `docs/` are **earlier-release layout illustrations**, not current 1.2.2 screenshots.
+Screenshots in `docs/` are **earlier-release layout illustrations**, not current 2.0.0-a4 screenshots.
 
 ## Install (macOS, Linux)
 
@@ -545,7 +545,7 @@ pipx install --force .
 dirlume /path/to/a/folder
 ```
 
-(From a source zip: unzip `dirlume-1.2.2.zip`, then the same commands inside the `dirlume/` folder.)
+(From a source zip: unzip `dirlume-2.0.0-a4-slate.zip`, then the same commands inside the `dirlume/` folder.)
 Optional OCR on macOS: `brew install tesseract poppler` (Dirlume finds `tesseract`; `pip install pytesseract` into the same
 environment is also used when present).
 
