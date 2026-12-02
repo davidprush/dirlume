@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-authors = [{ name = "Dirlume contributors" }]
+authors = [{ name = "David P. Rush" }]
 keywords = ["files", "organizer", "organiser", "para", "johnny-decimal", "tui", "textual", "3d", "llm", "ollama"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",

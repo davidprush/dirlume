@@ -749,3 +749,7 @@ zsh tools/qualify_1_6.sh                          # release qualify on a synthet
 ```
 
 See [QA_REPORT.md](QA_REPORT.md) for what was tested and how.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 David P. Rush.
