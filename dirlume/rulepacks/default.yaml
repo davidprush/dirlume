@@ -1,0 +1,54 @@
+# Dirlume 2.0 default rule pack (rules-first step 2). An organize-tool 3.4.0 config that Dirlume only ever SIMULATES:
+# nothing moves; every match becomes a pending plan item in <folder>/.dirlume/review/plan.json.
+#
+# Edit a copy and point settings `rulesfirst.pack` (or `dirlume rules-first FOLDER --pack FILE`) at it.
+# - Dirlume sets `locations` itself (the folder being organised, its own folders excluded): do not add them.
+# - Allowed filters: extension, name, lastmodified, created, size. Never: filecontent, exif, duplicates, python.
+# - Allowed actions: move (a folder relative to the organised folder, ending in /) and echo.
+# - Exact duplicates are not a rule here: czkawka_cli finds them (surplus copies -> Trash, action=trash).
+# - Unmatched extensions stay where they are. The optional YYYY/YYYY-MM date nest is a setting
+#   (`rulesfirst.date_nest`, off by default), not a rule.
+# Extension lists match the index's kind table (indexdb.KIND_MAP).
+rules:
+  - name: type-Documents
+    filters:
+      - extension: [pdf, doc, docx, odt, rtf, txt, md, markdown, rst, tex, pages, epub, mobi, org, log, nfo]
+    actions:
+      - move: {dest: "Documents/", on_conflict: rename_new}
+  - name: type-Spreadsheets
+    filters:
+      - extension: [xls, xlsx, xlsm, ods, csv, tsv, numbers]
+    actions:
+      - move: {dest: "Spreadsheets/", on_conflict: rename_new}
+  - name: type-Presentations
+    filters:
+      - extension: [ppt, pptx, pps, ppsx, odp, key]
+    actions:
+      - move: {dest: "Presentations/", on_conflict: rename_new}
+  - name: type-Images
+    filters:
+      - extension: [jpg, jpeg, png, gif, bmp, tif, tiff, webp, heic, heif, svg, ico, raw, cr2, cr3, nef, arw, dng, psd, ai, eps]
+    actions:
+      - move: {dest: "Images/", on_conflict: rename_new}
+  - name: type-Audio
+    filters:
+      - extension: [mp3, m4a, aac, wav, flac, ogg, oga, opus, aif, aiff, wma, mid, midi, caf]
+    actions:
+      - move: {dest: "Audio/", on_conflict: rename_new}
+  - name: type-Video
+    filters:
+      - extension: [mp4, m4v, mov, avi, mkv, webm, wmv, flv, mpg, mpeg, 3gp, mts]
+    actions:
+      - move: {dest: "Video/", on_conflict: rename_new}
+  - name: type-Archives
+    filters:
+      - extension: [zip, tar, gz, tgz, bz2, tbz, xz, txz, 7z, rar, dmg, iso, pkg, zst, lz, lzma, cab, jar]
+    actions:
+      - move: {dest: "Archives/", on_conflict: rename_new}
+  - name: type-Code
+    filters:
+      - extension: [py, pyi, ipynb, js, mjs, cjs, ts, tsx, jsx, java, kt, swift, c, h, cc, cpp, hpp, cs, go, rs, rb, php, sh,
+                    bash, zsh, fish, ps1, sql, r, pl, lua, dart, html, htm, css, scss, sass, less, json, yaml, yml, toml,
+                    ini, cfg, xml, plist, vue, svelte]
+    actions:
+      - move: {dest: "Code/", on_conflict: rename_new}

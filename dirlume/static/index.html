@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dirlume</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+:root{--bg:#121212;--surface:#1c1c1c;--panel:#303030;--fg:#d0d0d0;--muted:#8a8a8a;--primary:#00afff;--accent:#ffaf00;--warning:#ffaf00;--error:#ff3030;--success:#5fd700}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:320px 1fr;grid-template-rows:auto 1fr auto;height:100vh;overflow:hidden}
+header{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--panel)}
+header b{color:var(--accent);font-size:16px;letter-spacing:.5px}
+select,button,input{background:var(--bg);color:var(--fg);border:1px solid var(--panel);border-radius:6px;padding:5px 8px;font:inherit}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.on{background:var(--primary);color:var(--bg);border-color:var(--primary)}
+aside{padding:12px;overflow:auto;border-right:1px solid var(--panel);background:var(--surface)}
+aside h3{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+#main{position:relative;overflow:hidden}#g3,#cy{position:absolute;inset:0}.muted{color:var(--muted)}
+pre{white-space:pre-wrap;font-size:12px;margin:0}table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{padding:3px 4px;border-bottom:1px solid var(--panel);text-align:left}tr.pick{cursor:pointer}tr.pick:hover{background:var(--panel)}
+#msg{color:var(--warning)}#hud{position:absolute;left:10px;bottom:8px;color:var(--muted);font-size:12px;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;transform:translate(8px,-50%);white-space:nowrap;font-size:12px;color:var(--fg);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg);opacity:.92}
+#labels span.sel{color:var(--warning);font-weight:600}
+#fallback{padding:20px;overflow:auto;height:100%;font-family:ui-monospace,monospace;font-size:12px}
+.row{display:flex;gap:6px;margin:6px 0}.row input{flex:1;min-width:0}
+#statusbar{grid-column:1/3;display:flex;flex-wrap:wrap;gap:0;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border-top:1px solid var(--panel)}
+#statusbar span{padding:1px 8px;background:var(--surface);color:var(--fg)}#statusbar span.k{background:var(--primary);color:var(--bg);font-weight:700}#statusbar span.k.a{background:var(--accent)}
+</style></head><body>
+<header><b>Dirlume</b><span class="muted" id="root"></span>
+<label>View <select id="which"></select></label>
+<button id="b3" class="on">3D</button><button id="b2">2D</button>
+<label><input type="checkbox" id="files"> all files</label>
+<button id="sel">Select this proposal</button><button id="fit">Fit</button>
+<label>Theme <select id="theme"></select></label><span id="msg"></span></header>
+<aside><h3>Node</h3><div id="info" class="muted">Drag to orbit, scroll to zoom, right-drag to pan. Click a folder to select it and expand/collapse its files. In a proposal you can rename, move or re-bucket the selected node.</div>
+<div id="edit" hidden><div class="row"><input id="nm"><button id="ren">Rename</button></div>
+<div class="row"><input id="to" placeholder="target folder, e.g. Areas/home"><button id="mv">Move</button></div>
+<div class="row" id="rbrow"><select id="bucket"></select><button id="rb">Re-bucket</button></div></div>
+<h3>Proposals</h3><table id="cmp"></table><h3>Dry run</h3><pre id="pv" class="muted"></pre></aside>
+<main id="main"><div id="g3"></div><div id="labels"></div><div id="cy" hidden></div><div id="hud"></div></main>
+<footer id="statusbar"></footer>
+<script src="/static/3d-force-graph.min.js"></script>
+<script src="/static/cytoscape.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let state=null,pal=null,full=null,cur=null,version=-1,mode='3d',g3=null,cy=null,expanded=new Set(),lastWhich=null;
+window.dirlume={get g3(){return g3},get cy(){return cy},get full(){return full},get state(){return state},get cur(){return cur},get mode(){return mode},get version(){return version},
+  select:id=>{const n=full&&full.nodes.find(n=>n.data.id===id);if(n)pick(n.data)}};
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const which=()=>$('which').value||'current';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function colour(d){if(d.type==='root')return pal.secondary;return d.branch>=0?pal.branches[d.branch%pal.branches.length]:pal.muted}
+function applyTheme(){const r=document.documentElement.style;for(const k of['background','surface','panel','foreground','muted','primary','accent','warning','error','success'])r.setProperty('--'+({background:'bg',foreground:'fg'}[k]||k),pal[k]);
+ if(g3)g3.backgroundColor(pal.background);}
+async function loadState(){state=await api('/api/state');pal=state.palette;applyTheme();
+ $('root').textContent=state.root+' — '+state.note;
+ const w=$('which'),v=w.value;w.innerHTML='<option value="current">Current structure</option>'+state.proposals.map(p=>`<option value="${p.id}">${p.id===state.selected?'★ ':''}${esc(p.label)}</option>`).join('');
+ w.value=v&&[...w.options].some(o=>o.value===v)?v:'current';
+ $('theme').value=state.theme;
+ const h=state.hud||{};$('statusbar').innerHTML=[['SERVER','server'],['MODEL','model'],['RAM','ram'],['METHOD','method'],['NAMING','naming'],['VERSION','version'],['THEME','theme'],['APPLY','apply'],['PROPOSAL','proposal'],['PENDING','pending'],['LLM','llm'],['OP','op']].map(([k,f],i)=>`<span class="k${i%2?' a':''}">${k}</span><span data-hud="${f}">${esc(h[f]??'–')}</span>`).join('');
+ $('cmp').innerHTML='<tr><th>Proposal</th><th>folders</th><th>depth</th><th>moved</th><th>renamed</th></tr>'+state.proposals.map(p=>`<tr class="pick" data-id="${p.id}"><td>${p.id===state.selected?'★ ':''}${esc(p.label)}</td><td>${p.stats.folders}</td><td>${p.stats.max_depth}</td><td>${p.stats.moved}</td><td>${p.stats.renamed}</td></tr>`).join('');
+ document.querySelectorAll('#cmp tr.pick').forEach(tr=>tr.onclick=()=>{$('which').value=tr.dataset.id;expanded.clear();draw()})}
+function visible(){const all=$('files').checked||full.nodes.length<=1500;const keep=new Set();
+ const nodes=full.nodes.filter(n=>{const d=n.data;if(d.type!=='file')return true;const p=d.parent?'d:'+d.parent:'/';return all||expanded.has(p)});
+ nodes.forEach(n=>keep.add(n.data.id));return{nodes,edges:full.edges.filter(e=>keep.has(e.data.source)&&keep.has(e.data.target))}}
+async function draw(keepCam){full=await api('/api/graph?which='+encodeURIComponent(which())+'&files=1');
+ if(which()!=='current'){api('/api/preview?which='+which()).then(p=>$('pv').textContent=p.text).catch(()=>{})}else $('pv').textContent='(current structure)';
+ lastWhich=which();render(keepCam)}
+function render(keepCam){const v=visible();$('hud').textContent=`${mode.toUpperCase()} · ${v.nodes.length} nodes · ${which()==='current'?'current structure':'proposal'}`;
+ if(mode==='3d')render3d(v,keepCam);else render2d(v)}
+function webglOk(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function render3d(v,keepCam){$('cy').hidden=true;$('g3').hidden=false;
+ if(!window.ForceGraph3D||!webglOk()){$('msg').textContent='WebGL unavailable — showing 2D';mode='2d';$('b3').classList.remove('on');$('b2').classList.add('on');return render2d(v)}
+ const prev=g3&&keepCam?g3.graphData().nodes.reduce((m,n)=>(m[n.id]=n,m),{}):{};
+ const data={nodes:v.nodes.map(n=>{const o=Object.assign({},n.data);const p=prev[o.id];if(p){o.x=p.x;o.y=p.y;o.z=p.z}return o}),
+   links:v.edges.map(e=>({source:e.data.source,target:e.data.target,id:e.data.id}))};
+ if(!g3){const el=$('g3');g3=ForceGraph3D()(el).backgroundColor(pal.background).showNavInfo(false)
+   .nodeLabel(n=>`${esc(n.label)}${n.type!=='file'?' · '+n.count+' files':''}`)
+   .nodeRelSize(3).nodeVal(n=>n.type==='root'?14:n.type==='dir'?Math.min(10,1.5+Math.sqrt(n.count)/2):0.35)
+   .nodeColor(n=>cur&&n.id===cur.id?pal.warning:colour(n)).nodeOpacity(.95).nodeResolution(12)
+   .linkColor(l=>{const t=typeof l.target==='object'?l.target:{};return colour(t)}).linkOpacity(.45).linkWidth(l=>(typeof l.target==='object'&&l.target.type==='dir')?1.2:0.3)
+   .onNodeClick(n=>{pick(n);if(n.type!=='file'){const id=n.type==='root'?'/':n.id;expanded.has(id)?expanded.delete(id):expanded.add(id);render(true)}})
+   .width(el.clientWidth).height(el.clientHeight);g3.d3Force('charge').strength(-40);
+   window.addEventListener('resize',()=>g3.width($('main').clientWidth).height($('main').clientHeight));
+   requestAnimationFrame(labelLoop)}
+ $('labels').hidden=false;g3.graphData(data);pickLabels();if(!keepCam)setTimeout(()=>g3.zoomToFit(600,40),900)}
+// HTML labels for the root, the biggest folders and the selection, re-projected every frame
+let labelNodes=[];
+function pickLabels(){const ns=g3.graphData().nodes;const dirs=ns.filter(n=>n.type==='dir').sort((a,b)=>(a.depth||0)-(b.depth||0)||b.count-a.count).slice(0,24);
+ labelNodes=[...ns.filter(n=>n.type==='root'),...dirs];if(cur&&!labelNodes.some(n=>n.id===cur.id)){const c=ns.find(n=>n.id===cur.id);if(c)labelNodes.push(c)}
+ $('labels').innerHTML=labelNodes.map(n=>`<span class="${cur&&n.id===cur.id?'sel':''}">${esc(n.label)}${n.type!=='file'?' '+n.count:''}</span>`).join('')}
+function labelLoop(){if(g3&&mode==='3d'){const spans=$('labels').children;labelNodes.forEach((n,i)=>{const s=spans[i];if(!s||n.x===undefined)return;
+  const c=g3.graph2ScreenCoords(n.x,n.y,n.z);s.style.left=c.x+'px';s.style.top=c.y+'px'})}requestAnimationFrame(labelLoop)}
+function render2d(v){$('g3').hidden=true;$('labels').hidden=true;$('cy').hidden=false;if(!window.cytoscape){return fallback(v)}
+ if(cy)cy.destroy();const els=[...v.nodes,...v.edges];
+ cy=cytoscape({container:$('cy'),elements:els,wheelSensitivity:.25,style:[
+  {selector:'node',style:{'label':'data(label)','color':pal.foreground,'font-size':9,'text-valign':'center','text-halign':'right','text-margin-x':4,'width':8,'height':8,'background-color':pal.muted}},
+  {selector:'node[type="dir"]',style:{'width':'mapData(count,0,300,14,48)','height':'mapData(count,0,300,14,48)','font-size':11,'font-weight':'bold','text-outline-color':pal.background,'text-outline-width':2}},
+  {selector:'node[type="root"]',style:{'background-color':pal.secondary,'width':34,'height':34,'font-size':13}},
+  {selector:'node:selected',style:{'background-color':pal.warning,'border-width':2,'border-color':pal.foreground}},
+  {selector:'edge',style:{'width':1,'line-color':pal.panel,'curve-style':'bezier'}}]});
+ cy.nodes().forEach(n=>{if(n.data('type')!=='root')n.style('background-color',colour(n.data()))});
+ cy.layout(els.length>3000?{name:'grid'}:els.length>900?{name:'breadthfirst',directed:true,roots:cy.getElementById('/'),animate:false}:{name:'cose',animate:false,randomize:false,nodeRepulsion:()=>9000,idealEdgeLength:()=>60,numIter:1500}).run();
+ cy.on('tap','node',e=>{const d=e.target.data();pick(d);if(d.type!=='file'){const id=d.type==='root'?'/':d.id;expanded.has(id)?expanded.delete(id):expanded.add(id);render2d(visible());const n=cy.getElementById(d.id);n.select()}})}
+function fallback(v){const kids={};v.edges.forEach(e=>(kids[e.data.source]=kids[e.data.source]||[]).push(e.data.target));const lab={};v.nodes.forEach(n=>lab[n.data.id]=n.data);
+ const out=[];(function w(id,d){out.push('&nbsp;'.repeat(2*d)+(lab[id].type==='file'?'· ':'▸ ')+esc(lab[id].label));(kids[id]||[]).forEach(k=>w(k,d+1))})('/',0);$('cy').innerHTML='<div id="fallback">'+out.join('<br>')+'</div>'}
+function pick(d){cur=d;$('info').innerHTML=`<b>${esc(d.label)}</b><br>${esc(d.type)} ${esc(d.path||'')}${d.was&&d.was!==d.path?'<br>was: '+esc(d.was):''}${d.type!=='file'?'<br>'+d.count+' files':''}${d.reason?'<br><i>'+esc(d.reason)+'</i>':''}`;
+ const editable=which()!=='current'&&d.type!=='root';$('edit').hidden=!editable;$('nm').value=d.label;$('to').value='';$('rbrow').hidden=false;
+ const tops=[...new Set(full.nodes.filter(n=>n.data.type==='dir'&&!n.data.path.includes('/')).map(n=>n.data.path))];$('bucket').innerHTML=tops.map(t=>`<option>${esc(t)}</option>`).join('');
+ if(g3&&mode==='3d'){g3.nodeColor(g3.nodeColor());pickLabels()}}
+async function act(path,body){try{body.proposal=which();if(cur.type==='file')body.fid=cur.fid;else body.path=cur.path;const r=await api(path,body);$('msg').textContent='✓ '+r.result;await refresh(true,true)}catch(e){$('msg').textContent='✗ '+e.message}}
+$('ren').onclick=()=>act('/api/rename',{name:$('nm').value});$('mv').onclick=()=>act('/api/move',{to:$('to').value});
+$('rb').onclick=()=>act('/api/rebucket',{bucket:$('bucket').value});
+$('sel').onclick=async()=>{if(which()==='current')return;await api('/api/select',{proposal:which()});$('msg').textContent='✓ selected';await refresh(true,true)};
+$('which').onchange=()=>{expanded.clear();cur=null;$('edit').hidden=true;draw()};$('files').onchange=()=>render(true);
+$('fit').onclick=()=>{if(mode==='3d'&&g3)g3.zoomToFit(400,40);else if(cy)cy.fit()};
+$('b3').onclick=()=>{mode='3d';$('b3').classList.add('on');$('b2').classList.remove('on');render()};
+$('b2').onclick=()=>{mode='2d';$('b2').classList.add('on');$('b3').classList.remove('on');render()};
+$('theme').onchange=async()=>{await api('/api/theme',{theme:$('theme').value});await refresh(true,true)};
+async function refresh(force,keepCam){const s=await api('/api/state');if(force||s.version!==version){version=s.version;await loadState();await draw(keepCam)}}
+api('/api/themes').then(ts=>{$('theme').innerHTML=ts.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');return refresh(true)});
+setInterval(()=>refresh(false,true).catch(()=>{}),1500);
+</script></body></html>

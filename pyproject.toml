@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dirlume"
+version = "2.0.0-a4"
+description = "Terminal file organiser with an interactive 3D map: PARA, Johnny.Decimal, ACCESS, chronological, by type, by project, flatten, hybrids, local-LLM naming, safe apply with full undo."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Dirlume contributors" }]
+keywords = ["files", "organizer", "organiser", "para", "johnny-decimal", "tui", "textual", "3d", "llm", "ollama"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: System :: Filesystems",
+  "Topic :: Utilities",
+]
+# Everything a normal install needs, so `pipx install dirlume` gives every feature.
+dependencies = [
+  "textual>=6.0",
+  "textual-image>=0.8",
+  "Pillow>=10.1",
+  "pypdf[crypto]>=4",          # 1.6.8: cryptography for AES-encrypted PDFs (DependencyError otherwise)
+  "python-docx>=1.1",
+  "openpyxl>=3.1",
+  "python-pptx>=1.0",
+  "organize-tool==3.4.0",     # 2.0.0-a2: rules engine, only ever run with simulate=True (czkawka_cli is an external binary)
+  "PyYAML>=6",                # 2.0.0-a2: the editable rule pack (also an organize-tool dependency)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=1.10", "pexpect>=4.9", "playwright>=1.45",
+       "pytest-textual-snapshot>=1.0"]
+
+[project.urls]
+Homepage = "https://github.com/your-name/dirlume"
+
+[project.scripts]
+dirlume = "dirlume.cli:main"
+
+[tool.setuptools]
+packages = ["dirlume", "dirlume.static"]
+
+[tool.setuptools.package-data]
+dirlume = ["static/*", "py.typed", "rulepacks/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error", "ignore:datetime.datetime.utcnow:DeprecationWarning"]   # 1.7.5: the snapshot plugin's report
+markers = ["browser: drives the web UI in headless Chromium (needs playwright + a Chromium)",
+           "pty: runs the TUI in a real pseudo-terminal"]
+
+[tool.ruff]
+line-length = 170
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PIE", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "SIM105", "B008", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"dirlume/names.py" = ["E501"]  # word lists
+"dirlume/llm.py" = ["E501"]  # prompt text
+"dirlume/cluster.py" = ["E501"]  # stop-word list
+"dirlume/deepscan.py" = ["E501"]  # prompt text
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+# Workspace.tree / proposals are Optional until a scan; every UI/CLI path checks this at runtime,
+# so Optional narrowing is not enforced statically.
+strict_optional = false

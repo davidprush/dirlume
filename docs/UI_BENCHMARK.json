@@ -1,0 +1,137 @@
+{
+  "methodology": "Synthetic make_tree at 1000/10000 plus 14 format fixtures; extract_content=False. Textual pilot 160x48, Braille, isolated XDG. Four switches with .05s pauses; 12 tab transitions with .05s pauses; final cursor check after refresh. Wall times include pauses and layout/event drain; fill timings include children subcalls. Single paired samples, not universal guarantees.",
+  "before_1_1_0": [
+    {
+      "files": 1014,
+      "switch_4_s": 0.5053,
+      "switch_calls": {
+        "fill_tree": 4,
+        "_children": 12,
+        "fill_graph": 4,
+        "fill_3d": 4,
+        "fill_compare": 4,
+        "fill_preview": 4,
+        "fill_strategies": 4,
+        "fill_insights": 4
+      },
+      "switch_costs": {
+        "_children": 0.0113,
+        "fill_tree": 0.0593,
+        "fill_graph": 0.0069,
+        "fill_3d": 0.0175,
+        "fill_compare": 0.0434,
+        "fill_preview": 0.0168,
+        "fill_strategies": 0.0016,
+        "fill_insights": 0.01
+      },
+      "tabs_12_s": 0.7697,
+      "tab_calls": {
+        "fill_strategies": 7,
+        "fill_compare": 6,
+        "fill_graph": 6,
+        "_children": 15,
+        "fill_3d": 6,
+        "fill_tree": 3,
+        "fill_preview": 3,
+        "fill_insights": 3
+      },
+      "cursor_wanted": 6,
+      "cursor_before": 0,
+      "cursor_after": 0,
+      "active": "johnny"
+    },
+    {
+      "files": 10014,
+      "switch_4_s": 1.6839,
+      "switch_calls": {
+        "fill_tree": 4,
+        "_children": 12,
+        "fill_graph": 4,
+        "fill_3d": 4,
+        "fill_compare": 4,
+        "fill_preview": 4,
+        "fill_strategies": 4,
+        "fill_insights": 4
+      },
+      "switch_costs": {
+        "_children": 0.1536,
+        "fill_tree": 0.5873,
+        "fill_graph": 0.0921,
+        "fill_3d": 0.0367,
+        "fill_compare": 0.4103,
+        "fill_preview": 0.0882,
+        "fill_strategies": 0.0016,
+        "fill_insights": 0.0904
+      },
+      "tabs_12_s": 1.1474,
+      "tab_calls": {
+        "fill_strategies": 7,
+        "fill_compare": 6,
+        "fill_graph": 6,
+        "_children": 15,
+        "fill_3d": 6,
+        "fill_tree": 3,
+        "fill_preview": 3,
+        "fill_insights": 3
+      },
+      "cursor_wanted": 6,
+      "cursor_before": 6,
+      "cursor_after": 0,
+      "active": "para"
+    }
+  ],
+  "after_1_1_1": [
+    {
+      "files": 1014,
+      "switch_4_s": 0.4113,
+      "switch_calls": {
+        "fill_tree": 4,
+        "_children": 8,
+        "fill_3d": 4
+      },
+      "switch_costs": {
+        "_children": 0.0038,
+        "fill_tree": 0.0563,
+        "fill_3d": 0.0117
+      },
+      "tabs_12_s": 0.8123,
+      "tab_calls": {
+        "fill_strategies": 2,
+        "fill_compare": 1,
+        "fill_graph": 1,
+        "_children": 2,
+        "fill_tree": 1
+      },
+      "cursor_wanted": 6,
+      "cursor_before": 6,
+      "cursor_after": 6,
+      "active": "flatten"
+    },
+    {
+      "files": 10014,
+      "switch_4_s": 1.0872,
+      "switch_calls": {
+        "fill_tree": 4,
+        "_children": 8,
+        "fill_3d": 4
+      },
+      "switch_costs": {
+        "_children": 0.038,
+        "fill_tree": 0.6638,
+        "fill_3d": 0.0052
+      },
+      "tabs_12_s": 1.0324,
+      "tab_calls": {
+        "fill_strategies": 2,
+        "fill_compare": 1,
+        "fill_graph": 1,
+        "_children": 2,
+        "fill_tree": 1
+      },
+      "cursor_wanted": 6,
+      "cursor_before": 6,
+      "cursor_after": 6,
+      "active": "flatten"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+ "count": 23,
+ "meta": {
+  "aliases": {
+   "gods-eye-hud": "huddy"
+  },
+  "default": "huddy",
+  "ink_high": "#d6e4f2"
+ },
+ "palettes": {
+  "catppuccin": "0754f47a21ed2c4f44110d0fc1e7495e544650e4b7253bac925aa454e937767d",
+  "catppuccin-latte": "1f51d93c7d963a1cc288f39aa9815331db883bd926d090acf55f463996a60244",
+  "dracula": "7f2dc3f28564d515aea9efa5b782560ce4f31511d091e471c14e6100299a953f",
+  "everforest": "d274d3da2e5bbc99bf6cc17545b729bcf75df39449a12375dd4cc01c8d19cadf",
+  "github-dark": "dfbba3ab4b1e94fb46270d0e92ca9dbcf36972bc3c63990643e57fa9aa3aa134",
+  "github-light": "7773f71bdea643e3760c9224c6832e5f112c2ef4186a318e31a3dfb8b120a089",
+  "gruvbox": "50a07915a2b9776654023fcdb2f30020b3a3e37dd5dc4ab09cc8b137a1cb5cde",
+  "huddy": "69f2210ab8443743170e4068eb90aa8dc6af1268fb7c84f769dcbfbe3915123c",
+  "kanagawa": "e3bfa38a2b13682f20461e00cf2d06bba3683dbdc44a1bb8fba5333910508ea0",
+  "koi": "3cffb26209d9b6f77aff7abea03de9c90724b95184d97105e0a800be1d92a0fc",
+  "lux-marble": "d3d24809526cf54e9886bdf2d044e2602e8e6ecdd9a03a365695c3ff08a6b18b",
+  "material-dark": "4207ca1b0aa79427f5a9935d39f80df9743aedd7c7d04915e3510cc4d90f2d99",
+  "monokai": "3cb170fd9ffcf1051b64cfda31d67b9d8fdf0ae2d24691c8e888caedd04fa1b0",
+  "nord": "4e5a7a302ac9da5c086871c88db153eb7a560491537d2314be1101b8f68a7211",
+  "one-dark": "c0018fa88b670bf3de188ec365e0a4c5c02eaf41c7bef246f7970a1e6200e010",
+  "powerlevel10k": "72f99889d5d30faf4ca391f70d93636ed703fda4261ad7ff62bf304b9f8a498a",
+  "pride": "9cf2efcae6579c4403b4971e68251d2639acddd3e5eaf3ddd7b1a2b6633e9f9e",
+  "rose-pine": "de42bef6cb26a977cde7c401cbae41ca8419743fdd6d1142d88021d5b6f2655c",
+  "solarized-dark": "899d21e2c1ebdccfd1c1d0b6c757bf117fda2c76b19d18194bbab1719b2ae3c1",
+  "solarized-light": "1c9fd220c46380d6eef265cb94f7c3d727072f7da6ba6032f6b531233a144f2e",
+  "starship": "34bb3e6feb64f43a761181f94ef28cbcd8b9ebcda58c854247f6307500e177f2",
+  "tokyo-night": "3aa075c4e09b7892ad95ecdb792fbbb8341d100ff7f10f7c3fa20ed3743aa415",
+  "tomorrow-night": "b6871da57aebc603f088965b65a8039aae08a62e2f694af4bd3357bb3a84b12f"
+ }
+}
